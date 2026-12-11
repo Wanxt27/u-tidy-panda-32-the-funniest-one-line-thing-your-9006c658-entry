@@ -1,7 +1,7 @@
 import { mkdirSync as ensureFolder, writeFileSync as saveText } from "node:fs";
 import { join as pathJoin } from "node:path";
 
-// A 1% battery, a screaming fan, and one tab too many.
+// A 1% battery, a screaming fan, and one tab too many: tab 48 was the last straw.
 const farewellParts: string[] = [
   "Fan screaming, screen flickering, 1% left —",
   "and you opened tab 48.",
