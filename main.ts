@@ -1,31 +1,32 @@
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync as ensureFolder, writeFileSync as saveText } from "node:fs";
+import { join as pathJoin } from "node:path";
 
-const MIN_CHARS = 1;
-const MAX_CHARS = 120;
+// A 1% battery, a screaming fan, and one tab too many.
+const farewellParts: string[] = [
+  "Fan screaming, screen flickering, 1% left —",
+  "and you opened tab 48.",
+  "I die as I lived: ignored.",
+];
+const farewell: string = farewellParts.join(" ");
 
-const LAST_WORDS =
-  "Fan screaming, screen flickering, 1% left — and you opened tab 48. I die as I lived: ignored.";
-
-function validateLastWords(text: string): void {
-  const chars = [...text].length;
-  if (chars < MIN_CHARS || chars > MAX_CHARS) {
-    throw new Error(`entry must be ${MIN_CHARS}-${MAX_CHARS} chars, got ${chars}`);
+function assertGateShape(candidate: string): void {
+  const glyphCount = Array.from(candidate).length;
+  if (glyphCount < 1 || glyphCount > 120) {
+    throw new Error(`farewell length ${glyphCount} is outside 1..120`);
   }
-  if (text.trim() !== text) {
-    throw new Error("entry must not have leading or trailing whitespace");
+  if (candidate.includes("\n") || candidate.includes("\r")) {
+    throw new Error("farewell must stay on a single line");
   }
-  if (/[\r\n]/.test(text)) {
-    throw new Error("entry must be exactly one line");
+  if (candidate.startsWith(" ") || candidate.endsWith(" ")) {
+    throw new Error("farewell must not be padded with spaces");
   }
 }
 
-function main(): void {
-  validateLastWords(LAST_WORDS);
-  const outputDir = process.env.OUTPUT_DIR ?? "/output";
-  // Create the directory if needed; never delete it (it may be a mount point).
-  mkdirSync(outputDir, { recursive: true });
-  writeFileSync(join(outputDir, "entry.txt"), `${LAST_WORDS}\n`, "utf8");
+function emitFarewell(): void {
+  assertGateShape(farewell);
+  const destination = process.env.OUTPUT_DIR ?? "/output";
+  ensureFolder(destination, { recursive: true });
+  saveText(pathJoin(destination, "entry.txt"), farewell + "\n", "utf8");
 }
 
-main();
+emitFarewell();
